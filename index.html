@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Birthday Mode 🎂💛</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #0b0f1a;
+      color: white;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+    }
+
+    .card {
+      width: 90%;
+      max-width: 520px;
+      padding: 20px;
+      z-index: 2;
+      position: relative;
+    }
+
+    .title {
+      font-size: 18px;
+      margin-bottom: 20px;
+      line-height: 1.4;
+    }
+
+    button {
+      margin: 8px;
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: 0.2s;
+    }
+
+    button:hover {
+      transform: scale(1.05);
+    }
+
+    .yes { background: #ffd700; }
+    .no { background: #444; color: white; }
+
+    .hidden { display: none; }
+
+    .result {
+      font-size: 22px;
+      margin-top: 20px;
+      animation: pop 0.6s ease;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="fireworks"></canvas>
+<audio id="crackers" src="https://www.soundjay.com/misc/sounds/firework-1.mp3" preload="auto"></audio>
+
+<div class="card">
+
+  <div id="q1">
+    <div class="title">So… birthday boy, are we sticking with APRIL 29th or going back to your ‘January theory’? 😏🎂</div>
+    <button class="yes" onclick="next(1, 'yes')">29th</button>
+    <button class="no" onclick="next(1, 'no')">January</button>
+  </div>
+
+  <div id="q2" class="hidden">
+    <div class="title">On your birthday… if we ever travel together, are we flying or sticking to road trips like we always imagine? 😏✈️🎂</div>
+    <button class="yes" onclick="next(2, 'yes')">Flight</button>
+    <button class="no" onclick="next(2, 'no')">Road Trip 🎶</button>
+  </div>
+
+  <div id="q3" class="hidden">
+    <div class="title">If one night ends with us under the stars… what would you wish for? 🌌🎂💛</div>
+    <button class="yes" onclick="next(3, 'yes')">Sweet Wish</button>
+    <button class="no" onclick="next(3, 'no')">No Wish</button>
+  </div>
+
+  <div id="q4" class="hidden">
+    <div class="title">If I woke you up at 12 with cake, chaos, and maybe crackers 👀🎂🎆… would you like it or fight me?</div>
+    <button class="yes" onclick="next(4, 'yes')">Like it</button>
+    <button class="no" onclick="next(4, 'no')">Fight</button>
+  </div>
+
+  <div id="q5" class="hidden">
+    <div class="title">After we finally clear CA… what’s the first thing you want us to do together? 🎉</div>
+    <button class="yes" onclick="next(5, 'yes')">Nepal Road Trip 😭🚗💛</button>
+    <button class="no" onclick="next(5, 'no')">CFA Prep 💀</button>
+  </div>
+
+  <div id="q6" class="hidden">
+    <div class="title">This year was really rough… so are we slowly bringing back your happiest version together or what? 😏💛</div>
+    <button class="yes" onclick="next(6, 'yes')">Yes</button>
+    <button class="no" onclick="next(6, 'no')">No</button>
+  </div>
+
+  <div id="q7" class="hidden">
+    <div class="title">Do you want to celebrate your next birthday with me in real life? 💛</div>
+    <button class="yes" onclick="next(7, 'yes')">Chai 💛</button>
+    <button class="no" onclick="next(7, 'no')">Chai Na 😏</button>
+  </div>
+
+  <div id="q8" class="hidden">
+    <div class="title">What would your perfect birthday actually look like? 🎆</div>
+    <button class="yes" onclick="next(8, 'yes')">Big Chaos 🍻🎉</button>
+    <button class="no" onclick="next(8, 'no')">Mango Cheesecake 😌💛</button>
+  </div>
+
+  <div id="q9" class="hidden">
+    <div class="title">You’ve never really celebrated birthdays properly… but what about this year? 🎂💛 did you like it?</div>
+    <button class="yes" onclick="next(9, 'yes')">Yes</button>
+    <button class="no" onclick="next(9, 'no')">No</button>
+  </div>
+
+  <div id="result" class="hidden">
+    <div class="result" id="resultText">🎉</div>
+  </div>
+
+</div>
+
+<script>
+let canvas = document.getElementById("fireworks");
+let ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+function createFirework() {
+  for (let i = 0; i < 80; i++) {
+    particles.push({
+      x: canvas.width / 2,
+      y: canvas.height / 2,
+      vx: (Math.random() - 0.5) * 6,
+      vy: (Math.random() - 0.5) * 6,
+      alpha: 1
+    });
+  }
+}
+
+function animate() {
+  ctx.fillStyle = "rgba(0,0,0,0.2)";
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  particles.forEach((p, i) => {
+    p.x += p.vx;
+    p.y += p.vy;
+    p.alpha -= 0.01;
+
+    ctx.fillStyle = `rgba(255,215,0,${p.alpha})`;
+    ctx.fillRect(p.x, p.y, 3, 3);
+
+    if (p.alpha <= 0) particles.splice(i, 1);
+  });
+
+  requestAnimationFrame(animate);
+}
+
+animate();
+
+function playCrackers() {
+  let audio = document.getElementById("crackers");
+  audio.currentTime = 0;
+  audio.play();
+}
+
+function next(q, choice) {
+  document.getElementById('q' + q).classList.add('hidden');
+
+  if (q < 9) {
+    document.getElementById('q' + (q + 1)).classList.remove('hidden');
+  } else {
+    document.getElementById('result').classList.remove('hidden');
+
+    playCrackers();
+    createFirework();
+
+    let text = "";
+
+    if (choice === 'yes') {
+      text = "AYYOIDAAA 😭🎉💛 I’m already planning it...";
+    } else {
+      text = "wrong answer 😏💛 try again...";
+    }
+
+    document.getElementById('resultText').innerText = text;
+  }
+}
+</script>
+
+</body>
+</html>
